@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Registration | QuizMaster</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+:root{
+    --primary:#09637E;
+    --secondary:#7AB2B2;
+    --background:#EBF4F6;
+    --white:#ffffff;
+    --gray:#64748B;
+}
+
+body{
+    background:var(--background);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+a{
+    text-decoration:none;
+}
+
+.register-card{
+    width:100%;
+    max-width:500px;
+    background:white;
+    padding:40px;
+    border-radius:25px;
+    box-shadow:0 10px 30px rgba(9,99,126,0.12);
+}
+
+.logo{
+    text-align:center;
+    color:var(--primary);
+    font-size:32px;
+    font-weight:800;
+    margin-bottom:10px;
+}
+
+h1{
+    text-align:center;
+    color:var(--primary);
+    margin-bottom:10px;
+}
+
+.subtitle{
+    text-align:center;
+    color:var(--gray);
+    margin-bottom:30px;
+}
+
+label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:600;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border:1px solid #dbe2e8;
+    border-radius:12px;
+    margin-bottom:20px;
+    font-size:15px;
+}
+
+input:focus{
+    outline:none;
+    border-color:var(--primary);
+}
+
+.btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:var(--primary);
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:600;
+}
+
+.btn:hover{
+    background:#074D61;
+}
+
+.links{
+    text-align:center;
+    margin-top:20px;
+    color:var(--gray);
+}
+
+.links a{
+    color:var(--primary);
+    font-weight:600;
+}
+
+.back-home{
+    display:block;
+    text-align:center;
+    margin-top:15px;
+    color:var(--primary);
+}
+</style>
+</head>
+<body>
+
+<div class="register-card">
+
+    <div class="logo">
+        QuizMaster
+    </div>
+
+    <h1>Admin Registration</h1>
+
+    <p class="subtitle">
+        Create an administrator account to manage quizzes
+    </p>
+
+    <form id="registerForm" onsubmit="event.preventDefault(); registerAdmin();">
+
+        <label for="name">Full Name</label>
+        <input
+        type="text"
+        id="name"
+        placeholder="Enter your name" required>
+
+        <label for="email">Email Address</label>
+        <input
+        type="email"
+        id="email"
+        placeholder="Enter your email" required>
+
+        <label for="password">Password</label>
+        <input
+        type="password"
+        id="password"
+        placeholder="Create a password" required>
+
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+        type="password"
+        id="confirmPassword"
+        placeholder="Confirm password" required>
+
+        <button
+        type="submit"
+        class="btn">
+            Create Admin Account
+        </button>
+
+    </form>
+
+    <div class="links">
+        Already have an account?
+        <a href="admin-login.html">Sign In</a>
+    </div>
+
+    <a href="../index.html" class="back-home">
+        ← Back to Home
+    </a>
+
+</div>
+
+<script>
+async function registerAdmin() {
+    const nameField = document.getElementById("name").value.trim();
+    const emailField = document.getElementById("email").value.trim();
+    const passwordField = document.getElementById("password").value;
+    const confirmField = document.getElementById("confirmPassword").value;
+
+    if (!nameField || !emailField || !passwordField || !confirmField) {
+        alert("Please fill out all initialization registration fields.");
+        return;
+    }
+
+    if (passwordField !== confirmField) {
+        alert("Validation Error: Account password parameters do not match.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${window.location.origin}/api/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: nameField,
+                email: emailField,
+                password: passwordField,
+                role: 'Admin'
+            })
+        });
+
+        const contentType = response.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+            throw new TypeError("Server returned non-JSON data (possibly an HTML 404 page).");
+        }
+
+        const result = await response.json();
+
+        if (response.ok) {
+            alert("Account Configuration Created Successfully! Redirecting to credentials gateway...");
+            window.location.href = 'admin-login.html';
+        } else {
+            alert("Registration Dropped: " + result.error);
+        }
+    } catch (err) {
+        alert("Network Pipeline Error: Could not send registration parameters. " + err.message);
+    }
+}
+</script>
+
+</body>
+</html>

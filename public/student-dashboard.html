@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | QuizMaster</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Base Setup --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #09637E;
+            --primary-hover: #074f65;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --border: #e2e8f0;
+            --sidebar-width: 310px;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            
+            /* --- Sidebar Theme Color Tokens --- */
+            --sidebar-bg: #ffffff;
+            --sidebar-text-muted: #94a3b8;
+            --sidebar-link-hover: #f0f7f9;
+            --sidebar-border: #e2e8f0;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Full-Width Navigation Header (Matches Admin View) --- */
+        .sub-header {
+            width: 100%;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon-box {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #4da1a9, var(--primary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon-box i {
+            color: #ffffff;
+            font-size: 1.3rem;
+        }
+
+        .logo-text {
+            color: var(--primary);
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .back-home-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        /* --- Full-Width Master Layout --- */
+        .app-layout {
+            display: flex;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* --- Sidebar Student Navigation Panel --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: calc(100vh - 77px);
+            position: sticky;
+            top: 77px;
+        }
+
+        .sidebar-scrollable-content {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            overflow-y: auto;
+        }
+
+        .sidebar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08rem;
+            color: var(--sidebar-text-muted);
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-left: 14px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .sidebar-link i {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-link:hover {
+            background-color: var(--sidebar-link-hover);
+            color: var(--primary);
+        }
+
+        .sidebar-link.active {
+            background-color: var(--primary);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* --- Student Profile Summary Badge inside Sidebar --- */
+        .sidebar-student-card {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .student-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #cbd5e1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .student-meta-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .student-meta-info .name { font-size: 0.88rem; font-weight: 700; color: var(--text-dark); }
+        .student-meta-info .batch { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+
+        /* --- Footer Base Settings --- */
+        .sidebar-footer {
+            border-top: 1px solid var(--sidebar-border);
+            padding-top: 20px;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px;
+            color: #dc2626;
+            background-color: #fef2f2;
+            border: 1px solid #fee2e2;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* --- Main Workspace Canvas --- */
+        .main {
+            flex: 1;
+            padding: 40px 60px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .header-title h1 { color: var(--text-dark); font-size: 1.6rem; font-weight: 700; }
+        .header-title p { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+
+        /* --- Quizzes Cards Responsive Grid System --- */
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .quiz-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .quiz-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .quiz-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .quiz-icon {
+            width: 44px;
+            height: 44px;
+            background-color: #f0f7f9;
+            color: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .status-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-tag.available { background-color: #d1fae5; color: #065f46; }
+        .status-tag.completed { background-color: #e2e8f0; color: #475569; }
+
+        .quiz-card-body h3 {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .quiz-card-body p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+
+        .quiz-metadata {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+            margin-bottom: 20px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .meta-item i {
+            color: var(--text-muted);
+        }
+
+        /* --- Custom Action Buttons --- */
+        .quiz-action-btn {
+            width: 100%;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+
+        .quiz-action-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .quiz-action-btn.secondary {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .quiz-action-btn.secondary:hover {
+            background-color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="sub-header">
+        <div class="header-container">
+            <div class="logo-group">
+                <div class="logo-icon-box"><i class="fas fa-graduation-cap"></i></div>
+                <span class="logo-text">QuizMaster</span>
+            </div>
+            <a onclick="terminateSessionScope()" class="back-home-link"><i class="fas fa-arrow-left"></i> Log Out</a>
+        </div>
+    </header>
+
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-scrollable-content">
+                
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Student Portal</div>
+                    <a href="student-dashboard.html" class="sidebar-link active"><i class="fas fa-book-open"></i> My Quiz Zone</a>
+                    <a href="performance-history.html" class="sidebar-link"><i class="fas fa-award"></i> Performance History</a>
+                    <a href="student-profile.html" class="sidebar-link"><i class="fas fa-user-circle"></i> Personal Profile</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Account Context</div>
+                    <div class="sidebar-student-card">
+                        <div class="student-avatar" id="avatarBadge">SU</div>
+                        <div class="student-meta-info">
+                            <span class="name" id="studentNameLabel">Student User</span>
+                            <span class="batch">CS-IT • Section A</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="sidebar-footer">
+                <a onclick="terminateSessionScope()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Secure Log Out
+                </a>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="header">
+                <div class="header-title">
+                    <h1>My Quiz Zone</h1>
+                    <p>Review your assigned question assessments and track complete evaluations below.</p>
+                </div>
+            </div>
+
+            <div class="quiz-grid" id="liveQuizCatalogGrid"></div>
+        </main>
+        
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Enforce basic routing session protections
+            if (localStorage.getItem("isAuthenticated") !== "true") {
+                window.location.replace("role-login.html");
+                return;
+            }
+
+            // FIXED: Aligned with synchronized keys from login/registration
+            const studentName = localStorage.getItem("studentName") || "Student User";
+            const profileHeaderName = document.getElementById("studentNameLabel");
+            if (profileHeaderName) profileHeaderName.textContent = studentName;
+
+            // Generate avatar initials dynamically
+            const avatarBox = document.getElementById("avatarBadge");
+            if (avatarBox && studentName) {
+                avatarBox.textContent = studentName.substring(0, 2).toUpperCase();
+            }
+
+            // Fetch live assessments straight from database rows
+            syncActiveQuizzesCatalog();
+        });
+
+        async function syncActiveQuizzesCatalog() {
+            const gridContainer = document.getElementById("liveQuizCatalogGrid");
+            if (!gridContainer) return;
+
+            gridContainer.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--text-muted);"><i class="fas fa-spinner fa-spin fa-2x"></i> Synchronizing active institutional test matrices...</div>`;
+
+            try {
+                // FIXED: Changed to environment-safe relative URL and directed to the actual student endpoint
+                const groupId = localStorage.getItem("groupId") || "1";
+
+const response = await fetch(
+    `/api/quizzes/available/${groupId}`
+);
+                
+                if (!response.ok) {
+                    throw new Error(`Server returned status ${response.status}. Route might be mismatched.`);
+                }
+
+                const quizzes = await response.json();
+
+                if (!quizzes || quizzes.length === 0) {
+                    gridContainer.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--text-muted);"><i class="far fa-folder-open fa-2x"></i> No assessments are published at this moment. Check back later!</div>`;
+                    return;
+                }
+
+                gridContainer.innerHTML = ''; // Wipe loader placeholder
+
+                quizzes.forEach(quiz => {
+                    const card = document.createElement('div');
+                    card.className = 'quiz-card';
+                    
+                    // Explicit mapping to clean variables matching the server array output
+                    const duration = quiz.duration || "N/A";
+                    const code = quiz.code || "Code";
+                    const title = quiz.title || "Untitled Assessment";
+                    const subject = quiz.subject || "General Course";
+
+                    card.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px;">
+                            <div class="quiz-icon"><i class="fas fa-file-alt"></i></div>
+                            <span class="status-tag available" style="background:#d1fae5; color:#065f46;">Available</span>
+                        </div>
+                        <div class="quiz-card-body" style="flex-grow:1;">
+                            <h3 style="margin-bottom:8px; color:var(--text-dark);">${title}</h3>
+                            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:15px;">Subject Space: <strong>${subject}</strong></p>
+                            <div style="display:flex; gap:15px; font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">
+                                <span><i class="far fa-clock"></i> ${duration} Mins</span>
+                                <span><i class="fas fa-barcode"></i> Code: ${code}</span>
+                            </div>
+                        </div>
+                        <a href="quiz.html?code=${code}" class="quiz-action-btn" style="text-align:center; display:block;">
+                            Launch Examination <i class="fas fa-rocket" style="margin-left:5px;"></i>
+                        </a>
+                    `;
+                    gridContainer.appendChild(card);
+                });
+
+            } catch (err) {
+                gridContainer.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--danger);">
+                        <i class="fas fa-exclamation-triangle fa-2x" style="margin-bottom:10px;"></i><br>
+                        <strong>Error connecting to database:</strong> ${err.message}<br>
+                        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:10px;">Please confirm the path setup in your backend routing configurations.</p>
+                    </div>`;
+            }
+        }
+    
+        function terminateSessionScope() {
+            if(confirm("Are you sure you want to log out of QuizMaster?")) {
+                localStorage.clear();
+                window.location.replace("index.html");
+            }
+        }
+    </script>
+</body>
+</html>

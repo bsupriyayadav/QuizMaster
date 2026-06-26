@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster - Modern Online Assessment Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- Base Layout & Root Configuration --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        :root {
+            --primary: #09637E;
+            --primary-hover: #074f65;
+            --secondary: #7AB2B2;
+            --secondary-light: rgba(122, 178, 178, 0.15);
+            --background: #f4f8f9;
+            --white: #ffffff;
+            --dark: #0F172A;
+            --gray: #64748B;
+            --border: #e2e8f0;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* --- Elegant Header Navigation Bar --- */
+        nav {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            padding: 16px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(9, 99, 126, 0.04);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(9, 99, 126, 0.2);
+        }
+
+        .logo h2 {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.35rem;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* --- Reusable Global Layout Buttons --- */
+        .btn {
+            border: none;
+            cursor: pointer;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(9, 99, 126, 0.05);
+            border-color: var(--primary-hover);
+            color: var(--primary-hover);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+            box-shadow: 0 4px 14px rgba(9, 99, 126, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(9, 99, 126, 0.3);
+        }
+
+        /* --- Hero Landing Section Canvas --- */
+        .hero {
+            padding-top: 160px;
+            padding-bottom: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding-left: 20px;
+            padding-right: 20px;
+            background: radial-gradient(100% 100% at 50% 0%, rgba(122, 178, 178, 0.15) 0%, rgba(235, 244, 246, 0) 100%);
+        }
+
+        .badge {
+            background: var(--white);
+            color: var(--primary);
+            padding: 8px 18px;
+            border-radius: 50px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(9, 99, 126, 0.1);
+        }
+
+        .badge i {
+            color: #ffb703;
+        }
+
+        .hero h1 {
+            font-size: 64px;
+            font-weight: 800;
+            max-width: 900px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+        }
+
+        .hero p {
+            max-width: 700px;
+            color: var(--gray);
+            font-size: 1.25rem;
+            line-height: 1.65;
+            margin-bottom: 35px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 50px;
+        }
+
+        /* --- Live Application Preview Graphic Component --- */
+        .dashboard-preview-container {
+            width: 84%;
+            max-width: 1100px;
+            margin: 0 auto 40px auto;
+            background: var(--white);
+            border-radius: 16px;
+            padding: 6px;
+            box-shadow: 0 30px 60px rgba(9, 99, 126, 0.12);
+            border: 1px solid var(--border);
+            transform: perspective(1000px) rotateX(2deg);
+            transition: transform 0.5s ease;
+        }
+
+        .dashboard-preview-container:hover {
+            transform: perspective(1000px) rotateX(0deg);
+        }
+
+        .window-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px;
+            background: #f1f5f9;
+            border-radius: 10px 10px 0 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #cbd5e1;
+        }
+        .dot.red-dot { background: #ef4444; }
+        .dot.yellow-dot { background: #f59e0b; }
+        .dot.green-dot { background: #10b981; }
+
+        .preview-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 0 0 10px 10px;
+            background-color: #f8fafc;
+        }
+
+        /* --- Modular Grid Features Showcase --- */
+        .features {
+            padding: 100px 8%;
+            background: var(--white);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--gray);
+            font-size: 1.1rem;
+            margin-bottom: 60px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--background);
+            padding: 35px;
+            border-radius: 20px;
+            border: 1px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            background: var(--white);
+            border-color: var(--border);
+            box-shadow: 0 20px 40px rgba(9, 99, 126, 0.06);
+        }
+
+        .icon {
+            width: 54px;
+            height: 54px;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(9, 99, 126, 0.15);
+        }
+
+        .card:hover .icon {
+            background: var(--secondary);
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(122, 178, 178, 0.3);
+        }
+
+        .card h3 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .card p {
+            color: var(--gray);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* --- Footer Structural System Layout --- */
+        footer {
+            background: var(--dark);
+            color: #94a3b8;
+            text-align: center;
+            padding: 30px;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        footer strong {
+            color: var(--white);
+        }
+
+        /* --- Adaptive Responsive Viewport Rules --- */
+        @media(max-width: 992px) {
+            .hero h1 { font-size: 52px; }
+            .dashboard-preview-container { width: 95%; }
+        }
+
+        @media(max-width: 768px) {
+            nav { padding: 16px 4%; }
+            .hero { padding-top: 140px; }
+            .hero h1 { font-size: 38px; letter-spacing: -0.5px; }
+            .hero p { font-size: 1.05rem; }
+            .features { padding: 70px 4%; }
+            .section-title { font-size: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            <div class="logo-box"><i class="fas fa-graduation-cap"></i></div>
+            <h2>QuizMaster</h2>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="role-login.html" class="btn btn-outline">Sign In</a>
+            <a href="role-login.html" class="btn btn-primary">Get Started</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="badge">
+            <i class="fas fa-wand-magic-sparkles"></i> The Modern Way to Assess
+        </div>
+
+        <h1>Smart Quizzes for Smarter Learning</h1>
+
+        <p>
+            QuizMaster helps students take quizzes, receive instant scores,
+            and track performance while administrators create and manage
+            assessments with ease.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="role-login.html" class="btn btn-primary">Get Started Today <i class="fas fa-arrow-right"></i></a>
+            <a href="role-login.html" class="btn btn-outline">Sign In</a>
+        </div>
+
+        <div class="dashboard-preview-container">
+            <div class="window-header">
+                <div class="dot red-dot"></div>
+                <div class="dot yellow-dot"></div>
+                <div class="dot green-dot"></div>
+            </div>
+            
+            <svg class="preview-img" viewBox="0 0 1000 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="1000" height="480" fill="#f8fafc"/>
+                <rect width="220" height="480" fill="#09637E"/>
+                <rect x="20" y="25" width="30" height="30" rx="6" fill="#ffb703" fill-opacity="0.9"/>
+                <rect x="65" y="33" width="100" height="14" rx="4" fill="#ffffff" fill-opacity="0.4"/>
+                <rect x="20" y="90" width="180" height="35" rx="8" fill="#ffffff" fill-opacity="0.15"/>
+                <rect x="40" y="100" width="12" height="12" rx="2" fill="#ffffff"/>
+                <rect x="65" y="101" width="90" height="10" rx="3" fill="#ffffff"/>
+                <rect x="20" y="135" width="180" height="35" rx="8" fill="transparent"/>
+                <rect x="40" y="146" width="12" height="12" rx="2" fill="#ffffff" fill-opacity="0.5"/>
+                <rect x="65" y="147" width="70" height="10" rx="3" fill="#ffffff" fill-opacity="0.5"/>
+                <rect x="20" y="180" width="180" height="35" rx="8" fill="transparent"/>
+                <rect x="40" y="191" width="12" height="12" rx="2" fill="#ffffff" fill-opacity="0.5"/>
+                <rect x="65" y="192" width="85" height="10" rx="3" fill="#ffffff" fill-opacity="0.5"/>
+                
+                <rect x="250" y="35" width="220" height="22" rx="4" fill="#1e293b"/>
+                <rect x="250" y="67" width="320" height="12" rx="3" fill="#64748b"/>
+                
+                <rect x="250" y="110" width="160" height="85" rx="12" fill="#1d4ed8"/>
+                <rect x="270" y="130" width="90" height="10" rx="3" fill="#ffffff" fill-opacity="0.7"/>
+                <circle cx="285" cy="165" r="14" fill="#ffffff"/>
+                
+                <rect x="430" y="110" width="160" height="85" rx="12" fill="#15803d"/>
+                <rect x="450" y="130" width="90" height="10" rx="3" fill="#ffffff" fill-opacity="0.7"/>
+                <circle cx="465" cy="165" r="14" fill="#ffffff"/>
+                
+                <rect x="610" y="110" width="160" height="85" rx="12" fill="#ea580c"/>
+                <rect x="630" y="130" width="90" height="10" rx="3" fill="#ffffff" fill-opacity="0.7"/>
+                <circle cx="645" cy="165" r="14" fill="#ffffff"/>
+                
+                <rect x="790" y="110" width="160" height="85" rx="12" fill="#dc2626"/>
+                <rect x="810" y="130" width="90" height="10" rx="3" fill="#ffffff" fill-opacity="0.7"/>
+                <circle cx="825" cy="165" r="14" fill="#ffffff"/>
+                
+                <rect x="250" y="225" width="480" height="220" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                <rect x="275" y="250" width="140" height="14" rx="4" fill="#1e293b"/>
+                <rect x="275" y="285" width="430" height="50" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+                <rect x="275" y="350" width="430" height="50" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+                
+                <rect x="755" y="225" width="215" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                <rect x="775" y="245" width="110" height="12" rx="3" fill="#475569"/>
+                <rect x="775" y="275" width="175" height="30" rx="6" fill="#f1f5f9"/>
+                
+                <rect x="755" y="345" width="215" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                <rect x="775" y="365" width="110" height="12" rx="3" fill="#475569"/>
+                <circle cx="785" cy="405" r="4" fill="#09637E"/><rect x="800" y="401" width="120" height="8" rx="2" fill="#64748b"/>
+            </svg>
+        </div>
+    </section>
+
+    <section class="features">
+        <h2 class="section-title">Why Choose QuizMaster?</h2>
+        <p class="section-subtitle">Everything you need to host, manage, scale and monitor modern educational test metrics seamlessly.</p>
+
+        <div class="feature-grid">
+            <div class="card">
+                <div class="icon"><i class="fas fa-hourglass-half"></i></div>
+                <h3>Timed Quizzes</h3>
+                <p>Countdown timer with fully customizable durations and strict automated submission vectors when time windows close.</p>
+            </div>
+
+            <div class="card">
+                <div class="icon"><i class="fas fa-bolt"></i></div>
+                <h3>Instant Scoring</h3>
+                <p>Calculates exact grade percentages, raw marks scores, and conditional dynamic passes immediately upon submission.</p>
+            </div>
+
+            <div class="card">
+                <div class="icon"><i class="fas fa-book-open"></i></div>
+                <h3>Question Review</h3>
+                <p>Deep analytical access keys to comprehensive answers, correct alternative step walkthrough solutions and marking notes.</p>
+            </div>
+
+            <div class="card">
+                <div class="icon"><i class="fas fa-chart-line"></i></div>
+                <h3>Performance Tracking</h3>
+                <p>Saves historic logs, track macro trends, evaluate class statistics and highlight knowledge retention over time.</p>
+            </div>
+
+            <div class="card">
+                <div class="icon"><i class="fas fa-shield-alt"></i></div>
+                <h3>Role-Based Access</h3>
+                <p>Rigid access boundary workflows segment user structures perfectly across administrative panels and student spaces.</p>
+            </div>
+
+            <div class="card">
+                <div class="icon"><i class="fas fa-rocket"></i></div>
+                <h3>Built For Speed</h3>
+                <p>Ultra-responsive structural frameworks load content instances fast across standard global network bands and display units.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        &copy; 2026 <strong>QuizMaster</strong> | Online Quiz & Test Management Infrastructure System.
+    </footer>
+
+</body>
+</html>

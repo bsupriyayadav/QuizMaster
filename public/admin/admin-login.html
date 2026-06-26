@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login | QuizMaster</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+:root {
+    --primary: #09637E;
+    --secondary: #7AB2B2;
+    --background: #EBF4F6;
+}
+
+body {
+    background: var(--background);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 450px;
+    background: white;
+    padding: 40px;
+    border-radius: 25px;
+    box-shadow: 0 10px 30px rgba(9, 99, 126, 0.05);
+}
+
+.brand-section {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.brand-logo {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+}
+
+.brand-logo span {
+    color: var(--secondary);
+}
+
+.page-title {
+    font-size: 15px;
+    color: #64748B;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.form-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #E2E8F0;
+    border-radius: 12px;
+    font-size: 15px;
+    color: #1E293B;
+    transition: all 0.2s ease;
+    background: #F8FAFC;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(9, 99, 126, 0.1);
+}
+
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 10px;
+}
+
+.login-btn:hover {
+    background: #074F65;
+    transform: translateY(-1px);
+}
+
+.login-btn:active {
+    transform: translateY(0);
+}
+
+.footer-links {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 14px;
+    color: #64748B;
+}
+
+.footer-links a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.footer-links a:hover {
+    text-decoration: underline;
+}
+</style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="brand-section">
+        <div class="brand-logo">Quiz<span>Master</span></div>
+        <div class="page-title">Administrative Gateway</div>
+    </div>
+
+    <form id="loginForm" onsubmit="event.preventDefault(); adminLogin();">
+        <div class="form-group">
+            <label class="form-label" for="email">Administrative Email</label>
+            <div class="input-wrapper">
+                <input type="email" id="email" class="form-input" placeholder="admin@quizmaster.com" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="password">Security Password</label>
+            <div class="input-wrapper">
+                <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+            </div>
+        </div>
+
+        <button type="submit" class="login-btn">Authenticate & Access</button>
+    </form>
+
+    <div class="footer-links">
+        Need an admin account? <a href="admin-register.html">Register here</a>
+    </div>
+</div>
+
+<script>
+async function adminLogin() {
+    const emailField = document.getElementById("email").value.trim();
+    const passwordField = document.getElementById("password").value;
+
+    if (!emailField || !passwordField) {
+        alert("Please enter both your email address and password.");
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: emailField,
+                password: passwordField,
+                role: 'Admin'
+            })
+        });
+
+        const contentType = response.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+            throw new TypeError("Server returned non-JSON data. Ensure your server routing is active.");
+        }
+
+        const result = await response.json();
+
+        if (response.ok) {
+            localStorage.setItem("isAuthenticated", "true");
+            localStorage.setItem("role", "Admin");
+            localStorage.setItem("adminName", result.user.name);
+            localStorage.setItem("adminEmail", result.user.email);
+            localStorage.setItem("userId", result.user.id);
+            
+            window.location.href = 'admin-dashboard.html'; 
+        } else {
+            alert("Authentication Denied: " + (result.error || "Unknown Error"));
+        }
+    } catch (err) {
+        alert("Network Communications Failure: " + err.message);
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Management | QuizMaster Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Base Setup & Layout Mirroring --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #09637E;
+            --primary-hover: #074f65;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --border: #e2e8f0;
+            --sidebar-width: 310px;
+            --success: #10b981;
+            --success-hover: #059669;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            
+            --sidebar-bg: #ffffff;
+            --sidebar-text-muted: #94a3b8;
+            --sidebar-link-hover: #f0f7f9;
+            --sidebar-border: #e2e8f0;
+            --feed-item-bg: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Full-Width Navigation Header --- */
+        .sub-header {
+            width: 100%;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 40px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon-box {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #4da1a9, var(--primary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(9, 99, 126, 0.15);
+        }
+
+        .logo-icon-box i {
+            color: #ffffff;
+            font-size: 1.3rem;
+        }
+
+        .logo-text {
+            color: var(--primary);
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .back-home-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s ease;
+        }
+
+        .back-home-link:hover {
+            color: var(--primary);
+        }
+
+        /* --- Master Layout Area --- */
+        .app-layout {
+            display: flex;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* --- Left Sidebar UI --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: calc(100vh - 77px);
+            position: sticky;
+            top: 77px;
+        }
+
+        .sidebar-scrollable-content {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .sidebar-scrollable-content::-webkit-scrollbar { width: 4px; }
+        .sidebar-scrollable-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        .sidebar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08rem;
+            color: var(--sidebar-text-muted);
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-left: 14px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-link i {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+            color: #94a3b8;
+            transition: color 0.2s ease;
+        }
+
+        .sidebar-link:hover {
+            background-color: var(--sidebar-link-hover);
+            color: var(--primary);
+        }
+
+        .sidebar-link:hover i { color: var(--primary); }
+
+        .sidebar-link.active {
+            background-color: var(--primary);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(9, 99, 126, 0.15);
+        }
+
+        .sidebar-link.active i { color: #ffffff; }
+
+        /* --- Live Activity Monitor Panel --- */
+        .sidebar-live-feed {
+            border-top: 1px solid var(--sidebar-border);
+            padding-top: 24px;
+            margin-top: 10px;
+        }
+
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-left: 10px;
+        }
+
+        .feed-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08rem;
+            color: var(--sidebar-text-muted);
+            font-weight: 700;
+        }
+
+        .live-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.65rem;
+            color: var(--danger);
+            background: #fee2e2;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+
+        .live-tag::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            background-color: var(--danger);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        .feed-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 190px;
+            overflow-y: auto;
+        }
+
+        .feed-item {
+            background: var(--feed-item-bg);
+            border: 1px solid var(--sidebar-border);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .feed-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .feed-name { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+        .feed-score { font-size: 0.75rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+        .pass { background: #d1fae5; color: #065f46; }
+        .fail { background: #fee2e2; color: #991b1b; }
+        .feed-meta { font-size: 0.72rem; color: var(--text-muted); }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--sidebar-border);
+            padding-top: 20px;
+            margin-top: 14px;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px;
+            color: #dc2626;
+            background-color: #fef2f2;
+            border: 1px solid #fee2e2;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        /* --- Main App Workspace UI --- */
+        .main {
+            flex: 1;
+            padding: 40px 60px 40px 40px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header-title h1 { color: var(--text-dark); font-size: 1.6rem; font-weight: 700; }
+        .header-title p { color: var(--text-muted); font-size: 0.9rem; }
+        
+        .add-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s;
+        }
+        .add-btn:hover { background-color: var(--primary-hover); }
+
+        /* --- Filtering Row --- */
+        .controls-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+            max-width: 400px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--sidebar-text-muted);
+            font-size: 0.95rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 11px 16px 11px 40px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            background-color: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(9, 99, 126, 0.08);
+        }
+
+        .filter-select {
+            padding: 11px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            outline: none;
+            min-width: 150px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-select:focus { border-color: var(--primary); }
+
+        /* --- Panel Data Tables --- */
+        .panel {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.88rem; vertical-align: middle;}
+        
+        th { 
+            background: #f8fafc; 
+            color: var(--text-muted); 
+            font-weight: 600; 
+            text-transform: uppercase; 
+            font-size: 0.75rem; 
+            letter-spacing: 0.5px;
+        }
+        
+        td { color: #334155; }
+        
+        .test-code { font-weight: 700; color: var(--primary); }
+        .test-title { font-weight: 600; color: var(--text-dark); }
+
+        /* --- Status Badge Layout Rules --- */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        .status-active, .status-published { background-color: #e6fbf2; color: var(--success); }
+        .status-draft { background-color: #fef3c7; color: var(--warning); }
+
+        /* --- Table View Action Buttons --- */
+        .action-btn-group {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-start;
+        }
+
+        .action-icon-btn {
+            background-color: #ffffff;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .action-icon-btn:hover {
+            color: var(--primary);
+            background-color: var(--sidebar-link-hover);
+            border-color: #cbd5e1;
+        }
+
+        .action-icon-btn.delete-type:hover {
+            background-color: #fef2f2;
+            color: var(--danger);
+            border-color: #fca5a5;
+        }
+
+        @media(max-width: 992px) {
+            .app-layout { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; top: 0; border-right: none; border-bottom: 1px solid var(--border); padding: 20px; }
+            .sidebar-live-feed { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="sub-header">
+        <div class="header-container">
+            <div class="logo-group">
+                <div class="logo-icon-box"><i class="fas fa-graduation-cap"></i></div>
+                <span class="logo-text">QuizMaster</span>
+            </div>
+            <a href="admin-dashboard.html" class="back-home-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-scrollable-content">
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Core Management</div>
+                    <a href="admin-dashboard.html" class="sidebar-link"><i class="fas fa-th-large"></i> Dashboard Overview</a>
+                    <a href="#" class="sidebar-link active"><i class="fas fa-tasks"></i> Test Management</a>
+                    <a href="students.html" class="sidebar-link"><i class="fas fa-user-graduate"></i> Student Directory</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Results Matrix</div>
+                    <a href="results.html" class="sidebar-link"><i class="fas fa-poll-h"></i> Examination Results</a>
+                    <a href="analytics.html" class="sidebar-link"><i class="fas fa-chart-pie"></i> Analytics & Reports</a>
+                    <a href="settings.html" class="sidebar-link"><i class="fas fa-sliders-h"></i> Settings</a>
+                </div>
+
+                <div class="sidebar-live-feed">
+                    <div class="feed-header">
+                        <span class="feed-title">Live Activity Monitor</span>
+                        <span class="live-tag">LIVE</span>
+                    </div>
+                    <div class="feed-container">
+                        <div class="feed-item">
+                            <div class="feed-row">
+                                <span class="feed-name">Alex Rivera</span>
+                                <span class="feed-score pass">88%</span>
+                            </div>
+                            <div class="feed-meta">Java Programming • Just now</div>
+                        </div>
+                        <div class="feed-item">
+                            <div class="feed-row">
+                                <span class="feed-name">Siddharth Sharma</span>
+                                <span class="feed-score pass">94%</span>
+                            </div>
+                            <div class="feed-meta">DBMS Foundation • 2m ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <a onclick="handleAdminLogout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Secure Log Out</a>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="header">
+                <div class="header-title">
+                    <h1>Test Management</h1>
+                    <p>Create, configure, schedule, and edit dynamic evaluations.</p>
+                </div>
+                <button class="add-btn" onclick="goToQuizBuilder()">
+                    <i class="fas fa-plus"></i> Add New Quiz
+                </button>
+            </div>
+
+            <div class="controls-row">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="quizSearch" placeholder="Search tests by title or code...">
+                </div>
+                <select class="filter-select" id="quizSubjectFilter">
+                    <option value="All">All Subjects</option>
+                    <option value="Java Programming">Java Programming</option>
+                    <option value="DBMS Foundation">DBMS Foundation</option>
+                    <option value="Web Development">Web Development</option>
+                </select>
+                <select class="filter-select" id="quizStatusFilter">
+                    <option value="All">All Statuses</option>
+                    <option value="Published">Published</option>
+                    <option value="Active">Active</option>
+                    <option value="Draft">Draft</option>
+                </select>
+            </div>
+
+            <div class="panel">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Test Code</th>
+                                <th>Quiz Title</th>
+                                <th>Subject</th>
+                                <th>Questions</th>
+                                <th>Timing</th>
+                                <th>Status</th>
+                                <th style="text-align: right; padding-right: 20px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quizTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let fullQuizzesCache = [];
+
+        // FIXED: Access guard sequence loop validation checks
+        document.addEventListener("DOMContentLoaded", function() {
+            if (localStorage.getItem("isAdminAuthenticated") !== "true" && localStorage.getItem("isAuthenticated") !== "true") {
+                window.location.replace("admin-login.html");
+                return;
+            }
+
+            document.getElementById('quizSearch').addEventListener('input', applyFilters);
+            document.getElementById('quizSubjectFilter').addEventListener('change', applyFilters);
+            document.getElementById('quizStatusFilter').addEventListener('change', applyFilters);
+
+            downloadQuizzesFromServer();
+        });
+
+        // --- ASYNC STORAGE RETRIEVAL ENGINE ---
+        async function downloadQuizzesFromServer() {
+            const tbody = document.getElementById('quizTableBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">
+                        <i class="fas fa-spinner fa-spin" style="margin-right:8px; color:var(--primary);"></i> 
+                        Connecting to quiz storage matrices...
+                    </td>
+                </tr>`;
+
+            try {
+                const response = await fetch('/api/admin/quizzes');
+                if (!response.ok) throw new Error("Could not download target database records.");
+                
+                fullQuizzesCache = await response.json();
+                renderQuizRows(fullQuizzesCache);
+            } catch (err) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align:center; color:var(--danger); padding:30px; font-weight:600;">
+                            <i class="fas fa-exclamation-triangle" style="margin-right:8px;"></i> 
+                            Failed to synchronize: ${err.message}
+                        </td>
+                    </tr>`;
+            }
+        }
+
+        // FIXED: Re-aligned all 7 columns perfectly to eliminate spacing skewing issues
+        function renderQuizRows(quizzes) {
+            const tbody = document.getElementById('quizTableBody');
+            tbody.innerHTML = '';
+
+            if (quizzes.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">
+                            No assessments found matching the criteria. Click "Add New Quiz" to start.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            quizzes.forEach(q => {
+                const tr = document.createElement('tr');
+                const totalQuestions = q.total_questions;
+
+const currentStatus = q.status;
+                const statusClass = currentStatus.toLowerCase() === 'active' || currentStatus.toLowerCase() === 'published' ? 'status-active' : 'status-draft';
+
+                tr.innerHTML = `
+                    <td class="test-code">${q.code}</td>
+                    <td class="test-title">${q.title}</td>
+                    <td>${q.subject}</td>
+                    <td style="font-weight: 500;">${totalQuestions} Items</td>
+                    <td>${q.duration} Mins</td>
+                    <td>
+                        <span class="status-badge ${statusClass}">
+                            ${currentStatus}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-btn-group" style="justify-content: flex-end; padding-right: 4px;">
+                            <button class="action-icon-btn" title="Modify Layout" onclick="editQuizProperties('${q.id}')">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            <button class="action-icon-btn delete-type" title="Remove Evaluation" onclick="deleteQuizRecord('${q.id}')">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // FIXED: Optimized client-side filter engine to stop redundant multi-fetch network overhead
+        function applyFilters() {
+            const searchVal = document.getElementById('quizSearch').value.toLowerCase();
+            const subjectVal = document.getElementById('quizSubjectFilter').value;
+            const statusVal = document.getElementById('quizStatusFilter').value;
+
+            const filtered = fullQuizzesCache.filter(q => {
+                const quizCode =
+(q.code || '').toLowerCase();
+                const quizTitle = (q.title || '').toLowerCase();
+                const currentStatus = q.quiz_status || q.status || 'Draft';
+
+                const matchesSearch = quizTitle.includes(searchVal) || quizCode.includes(searchVal);
+                const matchesSubject = (subjectVal === 'All') || (q.subject === subjectVal);
+                const matchesStatus = (statusVal === 'All') || (currentStatus.toLowerCase() === statusVal.toLowerCase());
+
+                return matchesSearch && matchesSubject && matchesStatus;
+            });
+
+            renderQuizRows(filtered);
+        }
+
+        // --- REMOVE QUIZ DATA ROWS VIA UNIQUE ID ---
+        async function deleteQuizRecord(quizId) {
+            if (confirm("Are you sure you want to permanently delete this quiz template and all associated questions from the database?")) {
+                try {
+                    const response = await fetch(`/api/admin/quizzes/${quizId}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        alert("Quiz template wiped from database successfully.");
+                        // Filter out local record cache instantly to ensure seamless user transition
+                        fullQuizzesCache = fullQuizzesCache.filter(
+q => q.id.toString() !== quizId.toString()
+);
+                        applyFilters();
+                    } else {
+                        const errData = await response.json();
+                        alert("Deletion dropped: " + errData.error);
+                    }
+                } catch (err) {
+                    alert("Network Error: Could not execute dropping transaction pipeline. " + err.message);
+                }
+            }
+        }
+
+        function goToQuizBuilder() {
+            localStorage.removeItem('active_edit_id'); 
+            window.location.href = 'quiz-builder.html';
+        }
+
+        function editQuizProperties(id) {
+            localStorage.setItem('active_edit_id', id); 
+            window.location.href = 'quiz-builder.html';
+        }
+
+        // FIXED: Safe programmatic handler to destroy runtime user tokens upon exit
+        function handleAdminLogout() {
+            if (confirm("Confirm secure session tear-down signature?")) {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.replace("admin-login.html");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance History | QuizMaster</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Base Layout Config --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #09637E;
+            --primary-hover: #074f65;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --border: #e2e8f0;
+            --sidebar-width: 310px;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --white: #ffffff;
+            
+            /* --- Sidebar Design Space Tokens --- */
+            --sidebar-bg: #ffffff;
+            --sidebar-text-muted: #94a3b8;
+            --sidebar-link-hover: #f0f7f9;
+            --sidebar-border: #e2e8f0;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Full Width Alignment Header --- */
+        .sub-header {
+            width: 100%;
+            background-color: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon-box {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #4da1a9, var(--primary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon-box i {
+            color: var(--white);
+            font-size: 1.3rem;
+        }
+
+        .logo-text {
+            color: var(--primary);
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .back-home-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        /* --- Core Two-Column Wrapper Canvas --- */
+        .app-layout {
+            display: flex;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* --- Left Side Navigation Navigation Tree --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: calc(100vh - 77px);
+            position: sticky;
+            top: 77px;
+        }
+
+        .sidebar-scrollable-content {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            overflow-y: auto;
+        }
+
+        .sidebar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08rem;
+            color: var(--sidebar-text-muted);
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-left: 14px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .sidebar-link i {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-link:hover {
+            background-color: var(--sidebar-link-hover);
+            color: var(--primary);
+        }
+
+        .sidebar-link.active {
+            background-color: var(--primary);
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        /* --- Student Metadata Identity Profile Card --- */
+        .sidebar-student-card {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .student-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #cbd5e1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .student-meta-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .student-meta-info .name { font-size: 0.88rem; font-weight: 700; color: var(--text-dark); }
+        .student-meta-info .batch { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--sidebar-border);
+            padding-top: 20px;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px;
+            color: #dc2626;
+            background-color: #fef2f2;
+            border: 1px solid #fee2e2;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* --- Right Workspace Main Body Panel Canvas --- */
+        .main {
+            flex: 1;
+            padding: 40px 60px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .header-title h1 { color: var(--text-dark); font-size: 1.6rem; font-weight: 700; }
+        .header-title p { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+
+        /* --- Content Container Blocks --- */
+        .content-card {
+            background-color: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+        }
+
+        /* --- Data Sheet Tables Structure Styling Architecture --- */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.92rem;
+        }
+
+        th {
+            background-color: var(--bg-light);
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.6px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .subject-tag {
+            font-size: 0.8rem;
+            background-color: #f1f5f9;
+            color: #475569;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        /* --- Analytical Macro Analytics Performance Linear Metrics --- */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 180px;
+        }
+
+        .progress-bar-wrapper {
+            flex: 1;
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 3px;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            min-width: 40px;
+        }
+
+        /* --- Status Badging Nodes --- */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 30px;
+            text-transform: uppercase;
+        }
+
+        .badge.pass { background-color: #d1fae5; color: #065f46; }
+        .badge.fail { background-color: #fee2e2; color: #991b1b; }
+
+        .action-icon-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-dark);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .action-icon-btn:hover {
+            background-color: var(--bg-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="sub-header">
+        <div class="header-container">
+            <div class="logo-group">
+                <div class="logo-icon-box"><i class="fas fa-graduation-cap"></i></div>
+                <span class="logo-text">QuizMaster</span>
+            </div>
+            <a onclick="handleLogout()" class="back-home-link"><i class="fas fa-arrow-left"></i> Log Out</a>
+        </div>
+    </header>
+
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-scrollable-content">
+                
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Student Portal</div>
+                    <a href="student-dashboard.html" class="sidebar-link"><i class="fas fa-book-open"></i> My Quiz Zone</a>
+                    <a href="performance-history.html" class="sidebar-link active"><i class="fas fa-award"></i> Performance History</a>
+                    <a href="student-profile.html" class="sidebar-link"><i class="fas fa-user-circle"></i> Personal Profile</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Account Context</div>
+                    <div class="sidebar-student-card">
+                        <div class="student-avatar" id="avatarBox">SU</div>
+                        <div class="student-meta-info">
+                            <span class="name" id="studentNameLabel">Student User</span>
+                            <span class="batch">CS-IT • Section A</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="sidebar-footer">
+                <a onclick="handleLogout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Secure Log Out
+                </a>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="header">
+                <div class="header-title">
+                    <h1>Performance History</h1>
+                    <p>Track all historical examination logs, metric ratios and scoring transcripts below.</p>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Assessment Name</th>
+                                <th>Subject Class</th>
+                                <th>Score Obtains</th>
+                                <th>Performance Ratio</th>
+                                <th>Verification Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableRowsTarget">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            if (localStorage.getItem("isAuthenticated") !== "true") {
+                window.location.replace("role-login.html");
+                return;
+            }
+
+            const studentName = localStorage.getItem("studentName") || "Student User";
+            document.getElementById("studentNameLabel").textContent = studentName;
+            
+            // FIXED: Improved word-splitting logic to accurately extract proper abbreviation initials
+            const words = studentName.split(' ');
+            let initials = words[0].charAt(0);
+            if (words.length > 1) initials += words[1].charAt(0);
+            
+            const avatarBox = document.getElementById("avatarBox");
+            if (avatarBox) {
+                avatarBox.textContent = initials.toUpperCase();
+            }
+
+            syncPerformanceHistoryLog();
+        });
+
+        async function syncPerformanceHistoryLog() {
+            const tableBody = document.getElementById("historyTableRowsTarget");
+            const activeUserId = localStorage.getItem("userId");
+
+            if (!tableBody) return;
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);">
+                        <i class="fas fa-spinner fa-spin"></i> Loading historical transcript profiles...
+                    </td>
+                </tr>`;
+
+            try {
+                const response = await fetch(`${window.location.origin}/api/student/history/${activeUserId || 1}`);
+                
+                if (!response.ok) throw new Error("Server rejected request parameters mapping.");
+
+                const historyRecords = await response.json();
+
+                if (!historyRecords || historyRecords.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align:center; padding:40px; color:var(--text-muted);">
+                                <i class="far fa-folder-open fa-2x" style="margin-bottom:10px;"></i><br>
+                                No historical examination records found for this profile node.
+                            </td>
+                        </tr>`;
+                    return;
+                }
+
+                tableBody.innerHTML = ''; 
+
+                historyRecords.forEach(record => {
+                    const row = document.createElement("tr");
+
+                    const title = record.title || "Untitled Assessment";
+                    const subject = record.subject || "General";
+                    const scoreObtained = record.score_obtained ?? 0;
+                    const totalQuestions = record.total_questions ?? 0;
+                    const percentage = parseFloat(record.percentage_score || 0).toFixed(1);
+
+                    const passStatusTag = percentage >= 50.0 
+                        ? `<span class="badge pass"><i class="fas fa-check-circle"></i> Passed</span>` 
+                        : `<span class="badge fail"><i class="fas fa-times-circle"></i> Failed</span>`;
+
+                    row.innerHTML = `
+                        <td><strong>${title}</strong></td>
+                        <td><span class="subject-tag">${subject}</span></td>
+                        <td>${scoreObtained} / ${totalQuestions}</td>
+                        <td>
+                            <div class="progress-container">
+                                <div class="progress-bar-wrapper">
+                                    <div class="progress-bar-fill" style="width: ${percentage}%;"></div>
+                                </div>
+                                <span class="progress-text">${percentage}%</span>
+                            </div>
+                        </td>
+                        <td>${passStatusTag}</td>
+                        <td><button class="action-icon-btn" onclick="alert('Viewing metric breakdown transcript for: ${title}')">Review Audit</button></td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+
+            } catch (err) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:30px; color:#dc2626; font-weight:600;">
+                            <i class="fas fa-exclamation-circle"></i> Connection Interrupted: ${err.message}
+                        </td>
+                    </tr>`;
+            }
+        }
+
+        function handleLogout() {
+            if (confirm("Confirm secure session tear-down signature?")) {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.replace("role-login.html");
+            }
+        }
+    </script>
+</body>
+</html>

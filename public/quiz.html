@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Session | QuizMaster</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- Base Layout Config --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #09637E;
+            --primary-hover: #074f65;
+            --secondary: #7AB2B2;
+            --background: #f4f8f9;
+            --white: #ffffff;
+            --dark: #0F172A;
+            --gray: #64748B;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --success-hover: #15803d;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Global Structural Headers --- */
+        header {
+            background-color: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            background: var(--primary);
+            color: var(--white);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+
+        .brand-text {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .timer-badge {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #fca5a5;
+        }
+
+        /* --- Canvas Layout --- */
+        .wrapper {
+            max-width: 880px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 20px;
+            flex-grow: 1;
+        }
+
+        .meta-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .meta-card h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .meta-card p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* --- Question Nodes Structural Architecture --- */
+        .question-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.02);
+        }
+
+        .question-index {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--dark);
+            margin-bottom: 24px;
+        }
+
+        /* --- Multiple Choice Alternative Options --- */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .option-item:hover {
+            background-color: var(--background);
+            border-color: var(--secondary);
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 16px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .option-item.selected {
+            background-color: #f0f7f9;
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* --- Master Panel Actions Trigger Controls --- */
+        .action-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 16px;
+            margin-bottom: 60px;
+        }
+
+        .btn-submit {
+            background-color: var(--success);
+            color: var(--white);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--success-hover);
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3);
+        }
+
+        /* --- Interface State Loading Fallbacks --- */
+        .loading-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 80px 0;
+            color: var(--gray);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-block">
+            <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="brand-text">QuizMaster</div>
+        </div>
+        <div class="timer-badge">
+            <i class="far fa-clock"></i>
+            <span id="countdownTimerLabel">--:--</span>
+        </div>
+    </header>
+
+    <div class="wrapper">
+        <div id="quizMetaDescriptorBlock" class="meta-card" style="display:none;">
+            <h1 id="assessmentTitleLabel">Loading...</h1>
+            <p>Please double-check all options carefully. Do not reload or exit this screen until your responses are securely evaluated.</p>
+        </div>
+
+        <form id="examinationSubmissionForm" onsubmit="transmitEvaluationDataPackage(event)">
+            <div id="quizFormQuestionsContainer">
+                <div class="loading-screen">
+                    <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    <p>Compiling institutional evaluation sheets...</p>
+                </div>
+            </div>
+
+            <div class="action-row" id="footerActionPanel" style="display:none;">
+                <button type="submit" class="btn-submit">
+                    <span>Submit Examination</span>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let currentQuizId = null;
+        let countdownTimerInstance = null;
+        let secondsRemaining = 0;
+        let userSelectionMatrix = {}; // Tracks choices: { question_id: option_id }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Validate user role status security boundaries
+            if (localStorage.getItem("isAuthenticated") !== "true") {
+                window.location.replace("role-login.html");
+                return;
+            }
+
+            const routeParameters = new URLSearchParams(window.location.search);
+            const quizCode = routeParameters.get('code');
+
+            if (!quizCode) {
+                alert("Invalid Access Vector: Target Examination parameters missing.");
+                window.location.replace("student-dashboard.html");
+                return;
+            }
+
+            initializeExaminationCanvas(quizCode);
+        });
+
+        async function initializeExaminationCanvas(quizCode) {
+            const formsContainer = document.getElementById("quizFormQuestionsContainer");
+            
+            try {
+                // FIXED: Changed from hardcoded port 5500 to environment-safe relative template syntax
+                const response = await fetch(`${window.location.origin}/api/quizzes/join/${quizCode}`);
+                
+                if (!response.ok) {
+                    throw new Error("Target assessment node returned invalid routing resolution handshake.");
+                }
+
+                const bundle = await response.json();
+
+                currentQuizId = bundle.quizId;
+                document.getElementById("assessmentTitleLabel").textContent = bundle.title;
+                document.getElementById("quizMetaDescriptorBlock").style.display = "block";
+                
+                // Clear the loader placeholder
+                formsContainer.innerHTML = '';
+
+                // Build question layouts loops
+                bundle.questions.forEach((question, index) => {
+                    const card = document.createElement("div");
+                    card.className = "question-card";
+
+                    const indexTag = document.createElement("span");
+                    indexTag.className = "question-index";
+                    indexTag.textContent = `Question ${index + 1} of ${bundle.questions.length}`;
+                    card.appendChild(indexTag);
+
+                    const heading = document.createElement("h3");
+                    heading.className = "question-text";
+                    heading.textContent = question.text;
+                    card.appendChild(heading);
+
+                    const choicesWrapper = document.createElement("div");
+                    choicesWrapper.className = "options-list";
+
+                    question.options.forEach(option => {
+                        const label = document.createElement("label");
+                        label.className = "option-item";
+
+                        const input = document.createElement("input");
+                        input.type = "radio";
+                        input.name = `question_${question.id}`;
+                        input.value = option.id;
+                        input.required = true;
+
+                        // Selection change tracking styling state updates
+                        input.addEventListener("change", () => {
+                            // Clear 'selected' class from all options in this specific list
+                            choicesWrapper.querySelectorAll(".option-item").forEach(el => el.classList.remove("selected"));
+                            // Add 'selected' class to the chosen option element wrapper
+                            label.classList.add("selected");
+                            
+                            // Map user selection mapping payload state values
+                            userSelectionMatrix[question.id] = parseInt(option.id);
+                        });
+
+                        label.appendChild(input);
+                        label.appendChild(document.createTextNode(option.text));
+                        choicesWrapper.appendChild(label);
+                    });
+
+                    card.appendChild(choicesWrapper);
+                    formsContainer.appendChild(card);
+                });
+
+                // Display submission footer trigger panels
+                document.getElementById("footerActionPanel").style.display = "flex";
+
+                // Initialize timer constraints structures
+                initializeCountdownMechanism(bundle.duration || 10);
+
+            } catch (err) {
+                formsContainer.innerHTML = `
+                    <div style="text-align:center; padding:40px; color:var(--primary);">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        <p style="margin-top:12px; font-weight:600;">Failed to load evaluation sheet profiles: ${err.message}</p>
+                    </div>`;
+            }
+        }
+
+        function initializeCountdownMechanism(minutesAllocated) {
+            secondsRemaining = minutesAllocated * 60;
+            const timerLabel = document.getElementById("countdownTimerLabel");
+
+            countdownTimerInstance = setInterval(() => {
+                const displayMinutes = Math.floor(secondsRemaining / 60);
+                const displaySeconds = secondsRemaining % 60;
+
+                timerLabel.textContent = `${displayMinutes.toString().padStart(2, '0')}:${displaySeconds.toString().padStart(2, '0')}`;
+
+                if (secondsRemaining <= 0) {
+                    clearInterval(countdownTimerInstance);
+                    alert("Time Limit Reached! Submitting examination responses automatically.");
+                    executeAutomatedForceSubmission();
+                }
+
+                secondsRemaining--;
+            }, 1000);
+        }
+
+        function executeAutomatedForceSubmission() {
+            const eventMock = { preventDefault: () => {} };
+            transmitEvaluationDataPackage(eventMock);
+        }
+
+        async function transmitEvaluationDataPackage(event) {
+            event.preventDefault();
+            clearInterval(countdownTimerInstance);
+
+            const compilationPayload = {
+                quizId: currentQuizId,
+                userId: localStorage.getItem("userId") || 1, 
+                selections: userSelectionMatrix 
+            };
+
+            try {
+                const response = await fetch('/api/quizzes/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(compilationPayload)
+                });
+
+                const summaryResult = await response.json();
+
+                if (response.ok) {
+                    localStorage.setItem("latestScore", summaryResult.scoreEarned);
+                    localStorage.setItem("latestTotal", summaryResult.totalQuestions);
+                    localStorage.setItem("latestPercentage", summaryResult.finalPercentage);
+                    
+                    window.location.replace("result.html");
+                } else {
+                    alert("Submission dropped by server: " + summaryResult.error);
+                }
+            } catch (err) {
+                alert("Network communication error saving answers data package profiles: " + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

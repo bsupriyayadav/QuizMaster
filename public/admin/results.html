@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination Results | QuizMaster</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        :root {
+            --primary: #09637E;
+            --primary-hover: #074f65;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --border: #e2e8f0;
+            --sidebar-width: 310px;
+            --success: #10b981;
+            --danger: #ef4444;
+            --sidebar-bg: #ffffff;
+            --sidebar-text-muted: #94a3b8;
+            --sidebar-link-hover: #f0f7f9;
+            --sidebar-border: #e2e8f0;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sub-header {
+            width: 100%;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 40px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-group { display: flex; align-items: center; gap: 14px; }
+        .logo-icon-box {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #4da1a9, var(--primary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(9, 99, 126, 0.15);
+        }
+        .logo-icon-box i { color: #ffffff; font-size: 1.3rem; }
+        .logo-text { color: var(--primary); font-size: 1.4rem; font-weight: 700; letter-spacing: -0.3px; }
+
+        .back-home-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s ease;
+        }
+        .back-home-link:hover { color: var(--primary); }
+
+        .app-layout { display: flex; flex: 1; width: 100%; }
+
+        /* --- Sidebar UI Layout --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: calc(100vh - 77px);
+            position: sticky;
+            top: 77px;
+        }
+
+        .sidebar-scrollable-content { display: flex; flex-direction: column; gap: 28px; overflow-y: auto; }
+        .sidebar-group { display: flex; flex-direction: column; gap: 6px; }
+        
+        .sidebar-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08rem;
+            color: var(--sidebar-text-muted);
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-left: 14px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .sidebar-link i { font-size: 1.1rem; width: 22px; text-align: center; color: #94a3b8; }
+        .sidebar-link:hover { background-color: var(--sidebar-link-hover); color: var(--primary); }
+        .sidebar-link:hover i { color: var(--primary); }
+        .sidebar-link.active { background-color: var(--primary); color: #ffffff; font-weight: 600; box-shadow: 0 4px 12px rgba(9, 99, 126, 0.15); }
+        .sidebar-link.active i { color: #ffffff; }
+
+        .sidebar-footer { border-top: 1px solid var(--sidebar-border); padding-top: 20px; }
+        .logout-btn {
+            display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px;
+            color: #dc2626; background-color: #fef2f2; border: 1px solid #fee2e2;
+            text-decoration: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+        }
+        .logout-btn:hover { background-color: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+        /* --- Workspace Main Area --- */
+        .main { flex: 1; padding: 40px 60px 40px 40px; overflow-x: hidden; }
+        .header { margin-bottom: 30px; }
+        .header h1 { color: var(--text-dark); font-size: 1.6rem; font-weight: 700; }
+        .header p { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* --- Control Filter Component Row --- */
+        .controls-row { display: flex; gap: 12px; margin-bottom: 25px; flex-wrap: wrap; }
+        .search-box { position: relative; flex: 1; min-width: 280px; max-width: 400px; }
+        .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--sidebar-text-muted); font-size: 0.95rem; }
+        .search-box input {
+            width: 100%; padding: 11px 16px 11px 40px; border: 1px solid var(--border);
+            border-radius: 8px; outline: none; font-size: 0.9rem; color: var(--text-dark); background-color: #ffffff;
+        }
+        .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(9, 99, 126, 0.08); }
+
+        .filter-select {
+            padding: 11px 16px; border: 1px solid var(--border); border-radius: 8px;
+            background-color: #ffffff; color: var(--text-dark); font-size: 0.9rem; outline: none; min-width: 150px; cursor: pointer;
+        }
+
+        /* --- Table Element Container --- */
+        .panel { background: #ffffff; padding: 25px; border-radius: 10px; border: 1px solid var(--border); }
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.88rem; vertical-align: middle; }
+        th { background: #f8fafc; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.5px; }
+
+        /* --- DYNAMIC ROUND PROFILE AVATARS --- */
+        .student-profile-cell { display: flex; align-items: center; gap: 12px; }
+        .student-avatar-circle {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, #09637E, #4da1a9);
+            color: #ffffff; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.88rem;
+            box-shadow: 0 2px 4px rgba(9, 99, 126, 0.1); flex-shrink: 0;
+        }
+        .student-name-txt { font-weight: 600; color: var(--text-dark); }
+
+        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; text-align: center; min-width: 60px; }
+        .status-pass { background-color: #d1fae5; color: #065f46; }
+        .status-fail { background-color: #fee2e2; color: #991b1b; }
+
+        @media(max-width: 992px) {
+            .app-layout { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; top: 0; border-right: none; border-bottom: 1px solid var(--border); padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="sub-header">
+        <div class="header-container">
+            <div class="logo-group">
+                <div class="logo-icon-box"><i class="fas fa-graduation-cap"></i></div>
+                <span class="logo-text">QuizMaster</span>
+            </div>
+            <a href="admin-dashboard.html" class="back-home-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-scrollable-content">
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Core Management</div>
+                    <a href="admin-dashboard.html" class="sidebar-link"><i class="fas fa-th-large"></i> Dashboard Overview</a>
+                    <a href="tests.html" class="sidebar-link"><i class="fas fa-tasks"></i> Test Management</a>
+                    <a href="students.html" class="sidebar-link"><i class="fas fa-user-graduate"></i> Student Directory</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Results Matrix</div>
+                    <a href="#" class="sidebar-link active"><i class="fas fa-poll-h"></i> Examination Results</a>
+                    <a href="analytics.html" class="sidebar-link"><i class="fas fa-chart-pie"></i> Analytics & Reports</a>
+                    <a href="settings.html" class="sidebar-link"><i class="fas fa-sliders-h"></i> Settings</a>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <a onclick="handleAdminLogout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Secure Log Out</a>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="header">
+                <h1>Examination Results</h1>
+                <p>Monitor real student grades queried dynamically from the unified application datastore.</p>
+            </div>
+
+            <div class="controls-row">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchName" placeholder="Search by student name...">
+                </div>
+                <select class="filter-select" id="filterClass">
+                    <option value="All">All Classes</option>
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="Class 10">Class 10</option>
+                    <option value="Class 11">Class 11</option>
+                    <option value="Class 12">Class 12</option>
+                </select>
+                <select class="filter-select" id="filterSection">
+                    <option value="All">All Sections</option>
+                    <option value="Section A">Section A</option>
+                    <option value="Section B">Section B</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                </select>
+                <select class="filter-select" id="filterSubject">
+                    <option value="All">All Subjects</option>
+                    <option value="Java Programming">Java Programming</option>
+                    <option value="DBMS Foundation">DBMS Foundation</option>
+                    <option value="Web Development">Web Development</option>
+                </select>
+            </div>
+
+            <div class="panel">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student Profile</th>
+                                <th>Class</th>
+                                <th>Section</th>
+                                <th>Subject Track</th>
+                                <th>Score Obtained</th>
+                                <th>Result Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let realGradesCache = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (localStorage.getItem("isAdminAuthenticated") !== "true" && localStorage.getItem("isAuthenticated") !== "true") {
+                window.location.replace("admin-login.html");
+                return;
+            }
+
+            // Register clear real-time filtering handlers
+            document.getElementById('searchName').addEventListener('input', applyRealFilters);
+            document.getElementById('filterClass').addEventListener('change', applyRealFilters);
+            document.getElementById('filterSection').addEventListener('change', applyRealFilters);
+            document.getElementById('filterSubject').addEventListener('change', applyRealFilters);
+
+            loadRealDatabaseResults();
+        });
+
+        // --- FETCH DYNAMIC LIVE SQL METRICS ---
+        async function loadRealDatabaseResults() {
+    const tbody = document.getElementById("resultsTableBody");
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="6" style="text-align:center;padding:30px;">
+                <i class="fas fa-spinner fa-spin"></i> Loading examination results...
+            </td>
+        </tr>`;
+
+    try {
+
+        const response = await fetch("/api/admin/results");
+
+        if (!response.ok) {
+            throw new Error("Failed to load examination results.");
+        }
+
+        const dbRows = await response.json();
+
+        realGradesCache = dbRows.map(row => {
+
+            const score =
+                row.percentage_score !== null &&
+                row.percentage_score !== undefined
+                    ? Number(row.percentage_score)
+                    : 0;
+
+            return {
+                name: row.full_name,
+                class: row.class_name || "N/A",
+                section: row.section_name || "N/A",
+                subject: row.subject,
+                score: score.toFixed(2) + "%",
+                status: score >= 50 ? "Pass" : "Fail"
+            };
+
+        });
+
+        renderResultsRows(realGradesCache);
+
+    } catch (err) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6"
+                    style="text-align:center;
+                           color:red;
+                           padding:30px;">
+                    ${err.message}
+                </td>
+            </tr>`;
+
+    }
+}
+
+        // --- EXTRACT TWO PROFILE INITIALS ---
+        function extractInitials(nameText) {
+            if (!nameText || nameText === "Unknown Student") return "?";
+            return nameText.trim().split(/\s+/).map(p => p[0]).join("").toUpperCase().substring(0, 2);
+        }
+
+        function renderResultsRows(dataList) {
+
+    const tbody = document.getElementById("resultsTableBody");
+
+    tbody.innerHTML = "";
+
+    if (dataList.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6"
+                    style="text-align:center;padding:25px;">
+                    No examination results found.
+                </td>
+            </tr>`;
+
+        return;
+    }
+
+    dataList.forEach(row => {
+
+        const initials = extractInitials(row.name);
+
+        tbody.innerHTML += `
+        <tr>
+
+            <td>
+                <div class="student-profile-cell">
+                    <div class="student-avatar-circle">
+                        ${initials}
+                    </div>
+
+                    <span class="student-name-txt">
+                        ${row.name}
+                    </span>
+                </div>
+            </td>
+
+            <td>${row.class}</td>
+
+            <td>${row.section}</td>
+
+            <td>${row.subject}</td>
+
+            <td style="font-weight:bold;color:#09637E;">
+                ${row.score}
+            </td>
+
+            <td>
+                <span class="status-badge ${
+                    row.status === "Pass"
+                        ? "status-pass"
+                        : "status-fail"
+                }">
+                    ${row.status}
+                </span>
+            </td>
+
+        </tr>`;
+    });
+
+}
+
+        function applyRealFilters() {
+            const searchVal = document.getElementById('searchName').value.toLowerCase();
+            const classVal = document.getElementById('filterClass').value;
+            const sectionVal = document.getElementById('filterSection').value;
+            const subjectVal = document.getElementById('filterSubject').value;
+
+            const filtered = realGradesCache.filter(row => {
+                const matchesSearch = row.name.toLowerCase().includes(searchVal);
+                const matchesClass = (classVal === 'All') || (row.class === classVal);
+                const matchesSection = (sectionVal === 'All') || (row.section === sectionVal);
+                const matchesSubject = (subjectVal === 'All') || (row.subject === subjectVal);
+
+                return matchesSearch && matchesClass && matchesSection && matchesSubject;
+            });
+
+            renderResultsRows(filtered);
+        }
+
+        function handleAdminLogout() {
+            if (confirm("Confirm secure session tear-down signature?")) {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.replace("admin-login.html");
+            }
+        }
+    </script>
+</body>
+</html>

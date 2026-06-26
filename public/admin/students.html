@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students | QuizMaster Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Base Setup --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #09637E;
+            --primary-hover: #074f65;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --border: #e2e8f0;
+            --sidebar-width: 310px;
+            --success: #10b981;
+            --success-hover: #059669;
+            --danger: #ef4444;
+            
+            /* --- Sidebar Theme Tokens --- */
+            --sidebar-bg: #ffffff;
+            --sidebar-text-muted: #94a3b8;
+            --sidebar-link-hover: #f0f7f9;
+            --sidebar-border: #e2e8f0;
+            --feed-item-bg: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Full-Width Navigation Header --- */
+        .sub-header {
+            width: 100%;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 40px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon-box {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #4da1a9, var(--primary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(9, 99, 126, 0.15);
+        }
+
+        .logo-icon-box i {
+            color: #ffffff;
+            font-size: 1.3rem;
+        }
+
+        .logo-text {
+            color: var(--primary);
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .back-home-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s ease;
+        }
+
+        .back-home-link:hover {
+            color: var(--primary);
+        }
+
+        /* --- Master Layout Layout --- */
+        .app-layout {
+            display: flex;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* --- Refined Left Sidebar --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: calc(100vh - 77px);
+            position: sticky;
+            top: 77px;
+        }
+
+        .sidebar-scrollable-content {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .sidebar-scrollable-content::-webkit-scrollbar { width: 4px; }
+        .sidebar-scrollable-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        .sidebar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08rem;
+            color: var(--sidebar-text-muted);
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-left: 14px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-link i {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+            color: #94a3b8;
+            transition: color 0.2s ease;
+        }
+
+        .sidebar-link:hover {
+            background-color: var(--sidebar-link-hover);
+            color: var(--primary);
+        }
+
+        .sidebar-link:hover i {
+            color: var(--primary);
+        }
+
+        .sidebar-link.active {
+            background-color: var(--primary);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(9, 99, 126, 0.15);
+        }
+
+        .sidebar-link.active i {
+            color: #ffffff;
+        }
+
+        /* --- Live Feed Layout --- */
+        .sidebar-live-feed {
+            border-top: 1px solid var(--sidebar-border);
+            padding-top: 24px;
+            margin-top: 10px;
+        }
+
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-left: 10px;
+        }
+
+        .feed-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08rem;
+            color: var(--sidebar-text-muted);
+            font-weight: 700;
+        }
+
+        .live-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.65rem;
+            color: var(--danger);
+            background: #fee2e2;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+
+        .live-tag::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            background-color: var(--danger);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        .feed-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 190px;
+            overflow-y: auto;
+        }
+
+        /* --- UPDATED: FLEX FEED PROFILES --- */
+        .feed-item {
+            background: var(--feed-item-bg);
+            border: 1px solid var(--sidebar-border);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .feed-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .feed-info-block {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .feed-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2px;
+        }
+
+        .feed-name { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .feed-score { font-size: 0.75rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+        .pass { background: #d1fae5; color: #065f46; }
+        .fail { background: #fee2e2; color: #991b1b; }
+        .feed-meta { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--sidebar-border);
+            padding-top: 20px;
+            margin-top: 14px;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px;
+            color: #dc2626;
+            background-color: #fef2f2;
+            border: 1px solid #fee2e2;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        /* --- Main Workspace UI Area --- */
+        .main {
+            flex: 1;
+            padding: 40px 60px 40px 40px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header-title h1 { color: var(--text-dark); font-size: 1.6rem; font-weight: 700; }
+        .header-title p { color: var(--text-muted); font-size: 0.9rem; }
+        
+        .add-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s;
+        }
+        .add-btn:hover { background-color: var(--primary-hover); }
+
+        /* --- Filter Controls Row --- */
+        .controls-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+            max-width: 400px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--sidebar-text-muted);
+            font-size: 0.95rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 11px 16px 11px 40px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            background-color: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(9, 99, 126, 0.08);
+        }
+
+        .filter-select {
+            padding: 11px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            outline: none;
+            min-width: 150px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-select:focus {
+            border-color: var(--primary);
+        }
+
+        /* --- Premium Panel / Table Elements --- */
+        .panel {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.88rem; vertical-align: middle;}
+        
+        th { 
+            background: #f8fafc; 
+            color: var(--text-muted); 
+            font-weight: 600; 
+            text-transform: uppercase; 
+            font-size: 0.75rem; 
+            letter-spacing: 0.5px;
+        }
+        
+        td { color: #334155; }
+        
+        .student-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* --- UPDATED: STYLES FOR THE GENERATED CUSTOM AVATAR --- */
+        .student-avatar-circle {
+            width: 40px;
+            height: 40px;
+            background-color: #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .score {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        /* --- Action Button Designs --- */
+        .action-icon-btn {
+            background-color: #f0fdf4;
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-right: 6px;
+            transition: all 0.2s;
+        }
+
+        .action-icon-btn:hover {
+            background-color: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .action-icon-btn.delete-type {
+            background-color: #fef2f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .action-icon-btn.delete-type:hover {
+            background-color: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        /* --- Clean Modal Implementation --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-box {
+            background: #ffffff;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            padding: 28px;
+            transform: translateY(-20px);
+            transition: transform 0.2s ease;
+        }
+        .modal-overlay.active .modal-box {
+            transform: translateY(0);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 { font-size: 1.25rem; font-weight: 700; color: var(--text-dark); }
+        .close-modal-btn { background: none; border: none; font-size: 1.1rem; color: var(--text-muted); cursor: pointer; }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 6px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; outline: none; font-size: 0.9rem;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+        
+        /* Specialized locked down visual rules */
+        .form-group input:disabled {
+            background-color: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+            border-color: var(--border);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+        }
+        .cancel-btn { background: #f1f5f9; color: #475569; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.88rem;}
+        .save-btn { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.88rem;}
+        .save-btn:hover { background-color: var(--primary-hover); }
+
+        /* --- Responsive Structure Queries --- */
+        @media(max-width: 992px) {
+            .app-layout { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; top: 0; border-right: none; border-bottom: 1px solid var(--border); padding: 20px; }
+            .sidebar-live-feed { display: none; }
+        }
+
+        @media(max-width: 768px) {
+            .header { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .controls-row { flex-direction: column; align-items: stretch; }
+            .search-box { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="sub-header">
+        <div class="header-container">
+            <div class="logo-group">
+                <div class="logo-icon-box"><i class="fas fa-graduation-cap"></i></div>
+                <span class="logo-text">QuizMaster</span>
+            </div>
+            <a href="admin-dashboard.html" class="back-home-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-scrollable-content">
+                
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Core Management</div>
+                    <a href="admin-dashboard.html" class="sidebar-link"><i class="fas fa-th-large"></i> Dashboard Overview</a>
+                    <a href="tests.html" class="sidebar-link"><i class="fas fa-tasks"></i> Test Management</a>
+                    <a href="#" class="sidebar-link active"><i class="fas fa-user-graduate"></i> Student Directory</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <div class="sidebar-title">Results Matrix</div>
+                    <a href="results.html" class="sidebar-link"><i class="fas fa-poll-h"></i> Examination Results</a>
+                    <a href="analytics.html" class="sidebar-link"><i class="fas fa-chart-pie"></i> Analytics & Reports</a>
+                    <a href="settings.html" class="sidebar-link"><i class="fas fa-sliders-h"></i> Settings</a>
+                </div>
+
+                <div class="sidebar-live-feed">
+                    <div class="feed-header">
+                        <span class="feed-title">Live Activity Monitor</span>
+                        <span class="live-tag">LIVE</span>
+                    </div>
+                    
+                    <div class="feed-container" id="liveActivityFeedContainer">
+                        <div class="feed-item">
+                            <div class="feed-avatar">AR</div>
+                            <div class="feed-info-block">
+                                <div class="feed-row">
+                                    <span class="feed-name">Alex Rivera</span>
+                                    <span class="feed-score pass">88%</span>
+                                </div>
+                                <div class="feed-meta">Java Programming • Just now</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="sidebar-footer">
+                <a onclick="handleAdminLogout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Secure Log Out
+                </a>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="header">
+                <div class="header-title">
+                    <h1>Students Management</h1>
+                    <p>View, search, edit, and organize system profile accounts for your student base.</p>
+                </div>
+                <button class="add-btn" id="openAddModalBtn" onclick="toggleModal(true, 'ADD')">
+                    <i class="fas fa-plus"></i> Add Student
+                </button>
+            </div>
+
+            <div class="controls-row">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search students by name or email...">
+                </div>
+                <select class="filter-select" id="subjectFilter">
+                    <option value="All">All Subjects</option>
+                    <option value="Java Programming">Java Programming</option>
+                    <option value="DBMS Foundation">DBMS Foundation</option>
+                    <option value="Web Development">Web Development</option>
+                </select>
+                <select class="filter-select" id="classFilter">
+                    <option value="All">All Classes</option>
+                    <option value="Class 10">Class 10</option>
+                    <option value="Class 11">Class 11</option>
+                    <option value="Class 12">Class 12</option>
+                </select>
+                <select class="filter-select" id="sectionFilter">
+                    <option value="All">All Sections</option>
+                    <option value="A">Section A</option>
+                    <option value="B">Section B</option>
+                    <option value="C">Section C</option>
+                </select>
+            </div>
+
+            <div class="panel">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Student Profile</th>
+                                <th>Email Address</th>
+                                <th>Class & Section</th>
+                                <th>Subject</th>
+                                <th>Average Score</th>
+                                <th style="text-align: right; padding-right: 30px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        
+    </div>
+
+    <div class="modal-overlay" id="studentModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Student</h3>
+                <button class="close-modal-btn" onclick="toggleModal(false)"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="studentForm" onsubmit="handleFormSubmission(event)">
+                <input type="hidden" id="studentFormMode" value="ADD"> 
+                <div class="form-group">
+                    <label for="studentIdInput">Student ID</label>
+                    <input type="text" id="studentIdInput" required placeholder="e.g., 105">
+                </div>
+                <div class="form-group">
+                    <label for="studentNameInput">Full Name</label>
+                    <input type="text" id="studentNameInput" required placeholder="e.g., Rohan Das">
+                </div>
+                <div class="form-group">
+                    <label for="studentEmailInput">Email Address</label>
+                    <input type="email" id="studentEmailInput" required placeholder="e.g., rohan@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label for="studentClassInput">Class</label>
+                    <select id="studentClassInput" required>
+                        <option value="Class 10">Class 10</option>
+                        <option value="Class 11">Class 11</option>
+                        <option value="Class 12">Class 12</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="studentSectionInput">Section</label>
+                    <select id="studentSectionInput" required>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="studentSubjectInput">Assigned Subject</label>
+                    <select id="studentSubjectInput" required>
+                        <option value="Java Programming">Java Programming</option>
+                        <option value="DBMS Foundation">DBMS Foundation</option>
+                        <option value="Web Development">Web Development</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="scoreInputGroup">
+                    <label for="studentScoreInput">Average Score (%)</label>
+                    <input type="text" id="studentScoreInput" readonly disabled value="N/A">
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="cancel-btn" onclick="toggleModal(false)">Cancel</button>
+                    <button type="submit" class="save-btn">Save Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let fullStudentsCache = [];
+
+        // FIXED: Route access guard signature validation logic
+        document.addEventListener("DOMContentLoaded", function() {
+            if (localStorage.getItem("isAdminAuthenticated") !== "true" && localStorage.getItem("isAuthenticated") !== "true") {
+                window.location.replace("admin-login.html");
+                return;
+            }
+            
+            // Set up search filter event listeners
+            document.getElementById('searchInput').addEventListener('input', applyFilters);
+            document.getElementById('subjectFilter').addEventListener('change', applyFilters);
+            document.getElementById('classFilter').addEventListener('change', applyFilters);
+            document.getElementById('sectionFilter').addEventListener('change', applyFilters);
+
+            loadStudentsFromDatabase();
+        });
+
+        // --- STREAM COMPONENT: DISPATCH ASYNC DATABASE REQUESTS ---
+        async function loadStudentsFromDatabase() {
+            const tbody = document.getElementById("studentTableBody");
+            
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px; color: var(--text-muted);">
+                        <i class="fas fa-spinner fa-spin" style="margin-right: 8px; color: var(--primary);"></i> 
+                        Fetching live rosters from MySQL database instance...
+                    </td>
+                </tr>`;
+
+            try {
+                const response = await fetch('/api/admin/students');
+                if (!response.ok) throw new Error("Failed to download roster rows matrix.");
+                
+                fullStudentsCache = await response.json();
+                renderTableRows(fullStudentsCache);
+                renderLiveSidebarMonitor(fullStudentsCache);
+            } catch (err) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align:center; color: var(--danger); padding:30px; font-weight:600;">
+                            <i class="fas fa-exclamation-triangle" style="margin-right:8px;"></i> 
+                            Error updating data view: ${err.message}
+                        </td>
+                    </tr>`;
+            }
+        }
+
+        // --- DYNAMIC INITIALS RESOLUTION ENGINE ---
+        function extractNameInitials(fullName) {
+            if (!fullName) return "?";
+            const parts = fullName.trim().split(/\s+/);
+            const initials = parts.map(p => p[0]).join("").toUpperCase();
+            return initials.substring(0, 2);
+        }
+
+        function renderTableRows(studentsList) {
+            const tbody = document.getElementById("studentTableBody");
+            tbody.innerHTML = ""; 
+
+            if (studentsList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align:center; padding:30px; color: var(--text-muted);">
+                            No matching registered students found in storage records.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            studentsList.forEach(student => {
+                const tr = document.createElement("tr");
+                const avgScore =
+    student.avg_score == null
+        ? "No Attempts"
+        : student.avg_score + "%"; 
+                
+                // Compute initials dynamically for this row item
+                const initials = extractNameInitials(student.full_name);
+
+                tr.innerHTML = `
+                    <td style="font-weight: 500;">#${student.user_id}</td>
+                    <td>
+                        <div class="student-profile">
+                            <div class="student-avatar-circle">${initials}</div>
+                            <span class="student-name">${student.full_name}</span>
+                        </div>
+                    </td>
+                    <td>${student.email}</td>
+                    <td><span class="badge">${student.class_name || 'Class 12'} - ${student.section_name || 'A'}</span></td>
+                    <td>${student.assigned_subject || student.subject_name || 'Java Programming'}</td>
+                    <td><span class="score">${avgScore}</span></td>
+                    <td style="text-align: right; padding-right: 20px;">
+                        <button class="action-icon-btn" title="Edit Profile" onclick="editStudentProfile(${student.user_id})">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <button class="action-icon-btn delete-type" title="Purge Account" onclick="purgeStudent(${student.user_id})">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- UPDATE SIDEBAR REAL TIME MONITORS WITH CORRECT LABELS ---
+        function renderLiveSidebarMonitor(studentsList) {
+            const sidebarContainer = document.getElementById("liveActivityFeedContainer");
+            if (!sidebarContainer || studentsList.length === 0) return;
+
+            sidebarContainer.innerHTML = "";
+            
+            // Render up to 3 active streams with circular avatars
+            const displayLimit = Math.min(studentsList.length, 3);
+            const times = ["Just now", "2m ago", "5m ago"];
+
+            for(let i = 0; i < displayLimit; i++) {
+                const student = studentsList[i];
+                const initials = extractNameInitials(student.full_name);
+                const scoreValue = student.avg_score ?? 0;
+                const scoreClass = scoreValue >= 50 ? "feed-score pass" : "feed-score fail";
+
+                const item = document.createElement("div");
+                item.className = "feed-item";
+                item.innerHTML = `
+                    <div class="feed-avatar">${initials}</div>
+                    <div class="feed-info-block">
+                        <div class="feed-row">
+                            <span class="feed-name">${student.full_name}</span>
+                            <span class="${scoreClass}">${scoreValue}%</span>
+                        </div>
+                        <div class="feed-meta">${student.assigned_subject || 'Quiz Track'} • ${times[i]}</div>
+                    </div>
+                `;
+                sidebarContainer.appendChild(item);
+            }
+        }
+
+        function applyFilters() {
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+            const subjectVal = document.getElementById('subjectFilter').value;
+            const classVal = document.getElementById('classFilter').value;
+            const sectionVal = document.getElementById('sectionFilter').value;
+
+            const filtered = fullStudentsCache.filter(student => {
+                const matchesSearch = student.full_name.toLowerCase().includes(searchVal) || student.email.toLowerCase().includes(searchVal);
+                const matchesSubject = (subjectVal === 'All') || (student.assigned_subject === subjectVal || student.subject_name === subjectVal);
+                const matchesClass = (classVal === 'All') || (student.class_name === classVal);
+                const matchesSection = (sectionVal === 'All') || (student.section_name === sectionVal || student.section_name === 'Section ' + sectionVal);
+                
+                return matchesSearch && matchesSubject && matchesClass && matchesSection;
+            });
+
+            renderTableRows(filtered);
+        }
+
+        // --- HOOK OPERATIONS TO SERVER CONTROLS ---
+        async function purgeStudent(userId) {
+            if (confirm("Are you sure you want to permanently remove this student account from the system?")) {
+                try {
+                    const response = await fetch(`/api/admin/students/${userId}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        alert("Student database row removed successfully.");
+                        loadStudentsFromDatabase(); 
+                    } else {
+                        const errorData = await response.json();
+                        alert("Deletion failed: " + errorData.error);
+                    }
+                } catch (err) {
+                    alert("Network Error: Could not reach the API termination point. " + err.message);
+                }
+            }
+        }
+
+        function toggleModal(show, mode = 'ADD') {
+            const modal = document.getElementById('studentModal');
+            const form = document.getElementById('studentForm');
+            
+            if (show) {
+                form.reset();
+                document.getElementById('studentFormMode').value = mode;
+                document.getElementById('studentIdInput').disabled = (mode === 'EDIT');
+                document.getElementById('modalTitle').innerText = mode === 'EDIT' ? 'Modify Student Details' : 'Add New Student';
+                modal.classList.add('active');
+            } else {
+                modal.classList.remove('active');
+            }
+        }
+
+        function editStudentProfile(userId) {
+            const student = fullStudentsCache.find(s => s.user_id === userId);
+            if (!student) return;
+
+            toggleModal(true, 'EDIT');
+            
+            document.getElementById('studentIdInput').value = student.user_id;
+            document.getElementById('studentNameInput').value = student.full_name;
+            document.getElementById('studentEmailInput').value = student.email;
+            document.getElementById('studentClassInput').value = student.class_name || 'Class 12';
+            document.getElementById('studentSectionInput').value = student.section_name || 'A';
+            document.getElementById('studentSubjectInput').value = student.assigned_subject || student.subject_name || 'Java Programming';
+            document.getElementById('studentScoreInput').value =
+student.avg_score ?? "N/A";
+        }
+
+        async function handleFormSubmission(e) {
+            e.preventDefault();
+            
+            const mode = document.getElementById('studentFormMode').value;
+            const userId = document.getElementById('studentIdInput').value;
+            
+            const payload = {
+                user_id: userId,
+                full_name: document.getElementById('studentNameInput').value,
+                email: document.getElementById('studentEmailInput').value,
+                class_name: document.getElementById('studentClassInput').value,
+                section_name: document.getElementById('studentSectionInput').value,
+                assigned_subject: document.getElementById('studentSubjectInput').value
+            };
+
+            const url = mode === 'EDIT' ? `/api/admin/students/${userId}` : '/api/admin/students';
+            const method = mode === 'EDIT' ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    alert(`Student profile record successfully ${mode === 'EDIT' ? 'updated' : 'created'}!`);
+                    toggleModal(false);
+                    loadStudentsFromDatabase();
+                } else {
+                    const data = await response.json();
+                    alert("Operation failed: " + data.error);
+                }
+            } catch (err) {
+                alert("Network communication failure mapping parameters down the stream.");
+            }
+        }
+
+        // FIXED: Safe programmatic handler to clean active memory storage indices upon exit
+        function handleAdminLogout() {
+            if (confirm("Confirm secure session tear-down signature?")) {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.replace("admin-login.html");
+            }
+        }
+    </script>
+</body>
+</html>

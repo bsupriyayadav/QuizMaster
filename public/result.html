@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Result | QuizMaster</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- Base Layout Config --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #09637E;
+            --primary-hover: #074f65;
+            --secondary: #7AB2B2;
+            --background: #f4f8f9;
+            --white: #ffffff;
+            --dark: #0F172A;
+            --gray: #64748B;
+            --border: #e2e8f0;
+            --success: #16A34A;
+            --danger: #EF4444;
+        }
+
+        body {
+            background-color: var(--background);
+            background: radial-gradient(100% 100% at 50% 0%, rgba(122, 178, 178, 0.15) 0%, rgba(244, 248, 249, 0) 100%), #f4f8f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* --- Branding --- */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            color: var(--dark);
+        }
+
+        .brand-icon {
+            background: var(--primary);
+            color: var(--white);
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 12px rgba(9, 99, 126, 0.2);
+        }
+
+        .brand-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-text span {
+            color: var(--primary);
+        }
+
+        /* --- Main Metric Result Board Summary Panels --- */
+        .result-card {
+            background: var(--white);
+            width: 100%;
+            max-width: 520px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .success-badge {
+            width: 72px;
+            height: 72px;
+            background-color: #d1fae5;
+            color: var(--success);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            margin: 0 auto 24px auto;
+        }
+
+        .result-card h1 {
+            color: var(--dark);
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .result-card p {
+            color: var(--gray);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 32px;
+        }
+
+        /* --- Score Data Grid Splits --- */
+        .metrics-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .metric-box {
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .metric-box label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--gray);
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* --- Routing Auxiliary Controls Grid --- */
+        .actions-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-panel {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-panel.primary {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            box-shadow: 0 4px 12px rgba(9, 99, 126, 0.15);
+        }
+
+        .btn-panel.primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-panel.secondary {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid var(--border);
+        }
+
+        .btn-panel.secondary:hover {
+            background-color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="brand">
+        <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+        <div class="brand-text">Quiz<span>Master</span></div>
+    </div>
+
+    <section class="result-card">
+        <div class="success-badge">
+            <i class="fas fa-check-circle"></i>
+        </div>
+
+        <h1>Submission Evaluated!</h1>
+        <p>Your examination answers package was indexed and scored by the central evaluation processor matrix safely.</p>
+
+        <div class="metrics-container">
+            <div class="metric-box">
+                <label>Correct Solutions</label>
+                <div class="metric-value" id="score-text">-- / --</div>
+            </div>
+            <div class="metric-box">
+                <label>Final Percentage Score</label>
+                <div class="metric-value" id="percentage-text">--%</div>
+            </div>
+        </div>
+
+        <div class="actions-group">
+            <a href="student-dashboard.html" class="btn-panel primary">
+                <i class="fas fa-th-large"></i> Return to Quiz Zone
+            </a>
+            <button class="btn-panel secondary" onclick="window.location.href='student-dashboard.html'">
+                <i class="fas fa-redo"></i> Browse Available Quizzes
+            </button>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Validate user role session parameters
+            if (localStorage.getItem("isAuthenticated") !== "true") {
+                window.location.replace("role-login.html");
+                return;
+            }
+
+            // 1. Pull the live calculation numbers from the browser's temporary storage
+            const correctAnswers = parseInt(localStorage.getItem("latestScore")) || 0;
+            const totalQuestions = parseInt(localStorage.getItem("latestTotal")) || 0;
+            const runtimePercentage = parseFloat(localStorage.getItem("latestPercentage")) || 0.00;
+
+            // 2. Safely capture the target DOM elements
+            const scoreElement = document.getElementById("score-text");
+            const percentageElement = document.getElementById("percentage-text");
+
+            // 3. Mount the actual database numbers onto your HTML layout
+            if (scoreElement) {
+                scoreElement.innerText = `${correctAnswers} / ${totalQuestions}`;
+            }
+            if (percentageElement) {
+                // Formatting into readable float strings cleanly matching server patterns
+                percentageElement.innerText = `${runtimePercentage}%`;
+            }
+        });
+    </script>
+</body>
+</html>
